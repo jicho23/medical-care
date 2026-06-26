@@ -1,0 +1,105 @@
+﻿<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#55bce9" />
+    <meta name="description" content="비염 증상과 약물 반응을 모바일에서 기록하고 분석하는 PWA" />
+    <title>비염 케어 | 맞춤 약물 관리</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Rhinitis Care PWA</p>
+          <h1>내 증상과 약 반응을<br />휴대폰에 꾸준히 기록하세요.</h1>
+          <p class="hero-copy">검색 가능한 약물 카탈로그, 자동 성분 매칭, localStorage 저장, 장기 리포트를 담은 모바일 실사용 버전입니다.</p>
+        </div>
+        <div class="today-card" aria-label="오늘의 요약">
+          <span>오늘 컨디션</span>
+          <strong id="todayScore">보통</strong>
+          <small id="storageStatus">기기 저장 켜짐</small>
+        </div>
+      </header>
+
+      <nav class="tab-nav" aria-label="주요 화면 탭">
+        <button class="tab-button active" data-tab="dashboard" type="button">대시보드</button>
+        <button class="tab-button" data-tab="medicine" type="button">약물 기록</button>
+        <button class="tab-button" data-tab="analysis" type="button">분석</button>
+        <button class="tab-button" data-tab="reports" type="button">리포트</button>
+        <button class="tab-button" data-tab="guide" type="button">AI 가이드</button>
+      </nav>
+
+      <main>
+        <section id="dashboard" class="tab-panel active">
+          <div class="section-heading">
+            <p class="eyebrow">Daily Check</p>
+            <h2>오늘의 비염 증상 체크</h2>
+            <p>콧물, 재채기, 코막힘 정도를 1~5단계로 기록하세요. 기록은 이 기기 브라우저에 저장됩니다.</p>
+          </div>
+          <div class="symptom-grid">
+            <article class="metric-card" data-symptom="runny"><div><span class="icon">💧</span><h3>콧물</h3></div><div class="scale" role="radiogroup" aria-label="콧물 5단계"></div><p class="metric-result">현재 <strong>3</strong>단계</p></article>
+            <article class="metric-card" data-symptom="sneeze"><div><span class="icon">🍃</span><h3>재채기</h3></div><div class="scale" role="radiogroup" aria-label="재채기 5단계"></div><p class="metric-result">현재 <strong>2</strong>단계</p></article>
+            <article class="metric-card" data-symptom="blocked"><div><span class="icon">🌬️</span><h3>코막힘</h3></div><div class="scale" role="radiogroup" aria-label="코막힘 5단계"></div><p class="metric-result">현재 <strong>4</strong>단계</p></article>
+          </div>
+          <div class="quick-actions">
+            <button class="secondary-button" id="saveSymptomButton" type="button">오늘 증상 저장</button>
+            <button class="ghost-button" data-tab-shortcut="medicine" type="button">약물 반응 기록하기</button>
+          </div>
+        </section>
+
+        <section id="medicine" class="tab-panel">
+          <div class="content-grid">
+            <form id="medicineForm" class="input-card">
+              <div class="section-heading compact"><p class="eyebrow">Medication Log</p><h2>약 검색 및 부작용 기록</h2><p>제품명을 검색하면 대표 성분이 자동 매칭됩니다. 포장/설명서와 다르면 직접 수정하세요.</p></div>
+              <label>시중 제품명 검색
+                <input id="medicineSearch" list="medicineCatalog" placeholder="예: 알레그라, 지르텍, 액티피드, 씨잘..." autocomplete="off" required />
+                <datalist id="medicineCatalog"></datalist>
+              </label>
+              <div id="matchedInfo" class="matched-info">제품명을 입력하면 성분 정보가 표시됩니다.</div>
+              <label>성분명 / 조합
+                <input id="ingredientName" placeholder="자동 매칭 또는 직접 입력" required />
+              </label>
+              <label>복용일
+                <input id="takenDate" type="date" required />
+              </label>
+              <div class="slider-group"><label for="effect">효과 만족도 <output id="effectValue">4</output></label><input id="effect" type="range" min="1" max="5" value="4" /></div>
+              <div class="slider-group"><label for="sleepiness">졸음 정도 <output id="sleepinessValue">2</output></label><input id="sleepiness" type="range" min="1" max="5" value="2" /></div>
+              <div class="slider-group"><label for="dryness">입마름 정도 <output id="drynessValue">2</output></label><input id="dryness" type="range" min="1" max="5" value="2" /></div>
+              <label>메모
+                <textarea id="memo" rows="3" placeholder="예: 오전 복용, 운전 전 피하고 싶음, 코막힘 개선됨"></textarea>
+              </label>
+              <button class="primary-button" type="submit">기록 추가</button>
+              <p class="safety-note">의약품 성분 정보는 기록 보조용입니다. 실제 복용 전 제품 설명서·약사·의사 확인이 필요합니다.</p>
+            </form>
+            <aside class="log-card"><div class="card-head"><h3>최근 기록</h3><button id="clearDataButton" class="text-button" type="button">초기화</button></div><ul id="recordList" class="record-list"></ul></aside>
+          </div>
+        </section>
+
+        <section id="analysis" class="tab-panel">
+          <div class="section-heading"><p class="eyebrow">Insight Feed</p><h2>내 약물 데이터 분석</h2><p>효과는 높고 졸음·입마름은 낮은 약/성분을 자동으로 비교합니다.</p></div>
+          <div id="bestMedicineCard" class="best-card"></div>
+          <div class="toggle-row" role="tablist" aria-label="분석 기준"><button class="mini-tab active" data-analysis-mode="product" type="button">제품별</button><button class="mini-tab" data-analysis-mode="ingredient" type="button">성분별</button></div>
+          <div id="analysisGrid" class="analysis-grid"></div>
+        </section>
+
+        <section id="reports" class="tab-panel">
+          <div class="section-heading"><p class="eyebrow">Long-term Report</p><h2>장기 기록 리포트</h2><p>사용자가 나중에 궁금해할 만한 패턴을 시계열, 약물별, 성분별로 모아 보여줍니다.</p></div>
+          <div class="report-grid" id="reportKpis"></div>
+          <article class="report-card"><div class="card-head"><h3>시계열: 증상 vs 효과/부작용</h3><span id="periodLabel"></span></div><div id="timelineChart" class="timeline-chart"></div></article>
+          <article class="report-card"><h3>자동 해석 메모</h3><ul id="insightList" class="insight-list"></ul></article>
+          <div class="export-row"><button id="exportJson" class="secondary-button" type="button">JSON 내보내기</button><button id="exportCsv" class="ghost-button" type="button">CSV 내보내기</button></div>
+        </section>
+
+        <section id="guide" class="tab-panel">
+          <div class="section-heading"><p class="eyebrow">AI Rhinitis Guide</p><h2>비염 완화 생활 습관 팁</h2><p>가상 AI 가이드 화면입니다. 상황별 팁을 확인하세요.</p></div>
+          <div class="guide-card"><div class="guide-tabs" role="tablist" aria-label="AI 비염 가이드 탭"><button class="guide-tab active" data-guide="morning" type="button">아침 루틴</button><button class="guide-tab" data-guide="home" type="button">실내 환경</button><button class="guide-tab" data-guide="night" type="button">수면 전</button></div><div id="guideContent" class="guide-content"></div></div>
+        </section>
+      </main>
+    </div>
+    <script src="./app.js"></script>
+  </body>
+</html>
